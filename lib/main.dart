@@ -3,121 +3,96 @@ import 'package:flutter/services.dart';
 
 void main() => runApp(const MainApp());
 
+/// --- Estado global mínimo con Notifiers (sin StatefulWidget) ---
+final ValueNotifier<bool> showDart = ValueNotifier<bool>(true);
+final ValueNotifier<String> query = ValueNotifier<String>('');
+
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-<<<<<<< HEAD
-return MaterialApp(
-  title: 'Diferencias con Java – Mini Enciclopedia',
-  debugShowCheckedModeBanner: false,
-  theme: ThemeData(
-    colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-    useMaterial3: true,
-    cardTheme: CardThemeData(
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+    return MaterialApp(
+      title: 'Diferencias con Java — Mini Enciclopedia',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        useMaterial3: true,
+        cardTheme: CardThemeData(
+          elevation: 1,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
+        listTileTheme: const ListTileThemeData(
+          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        ),
       ),
-    ),
-    listTileTheme: const ListTileThemeData(
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-    ),
-  ),
-  home: const HomePage(),
-);
-
+      home: const HomePage(),
+    );
   }
 }
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
-  final TextEditingController _search = TextEditingController();
-  bool showDart = true;
-
-  @override
   Widget build(BuildContext context) {
-    final topics = allTopics
-        .where((t) =>
-            t.title.toLowerCase().contains(_search.text.toLowerCase()) ||
-            t.summary.toLowerCase().contains(_search.text.toLowerCase()))
-        .toList();
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Principals diferències amb Java'),
-        actions: [
-          const Padding(
+        actions: const [
+          Padding(
             padding: EdgeInsets.only(right: 8),
-            child: Center(child: _Legend()),
+            child: Center(child: LegendPills()),
           ),
-          const SizedBox(width: 4),
-          SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: true, label: Text('Dart')),
-              ButtonSegment(value: false, label: Text('Java')),
-            ],
-            selected: {showDart},
-            onSelectionChanged: (s) => setState(() => showDart = s.first),
-            style: ButtonStyle(
-              visualDensity: VisualDensity.compact,
-            ),
-          ),
-          const SizedBox(width: 12),
+          SizedBox(width: 4),
+          _DartJavaToggle(),
+          SizedBox(width: 12),
         ],
       ),
       body: Column(
         children: [
+          // Buscador sin controller, solo onChanged -> ValueNotifier
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
-              controller: _search,
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: 'Busca: const, generics, lambdas…',
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: (txt) => query.value = txt,
             ),
           ),
           Expanded(
-            child: topics.isEmpty
-                ? const _EmptyState()
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    itemBuilder: (_, i) =>
-                        TopicTile(topic: topics[i], showDart: showDart),
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemCount: topics.length,
-                  ),
+            child: ValueListenableBuilder<String>(
+              valueListenable: query,
+              builder: (_, q, __) {
+                final topics = allTopics
+                    .where((t) =>
+                        t.title.toLowerCase().contains(q.toLowerCase()) ||
+                        t.summary.toLowerCase().contains(q.toLowerCase()))
+                    .toList();
+                if (topics.isEmpty) return const EmptyState();
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  itemCount: topics.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (_, i) => TopicTile(topic: topics[i]),
+                );
+              },
+            ),
           ),
         ],
-=======
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Recuadros con información'),
-          backgroundColor: Colors.blueAccent,
-        ),
-        body: const InfoCardsList(),
->>>>>>> 77da7ea405d6bb901ca07c894658ed13727959eb
       ),
     );
   }
 }
 
-<<<<<<< HEAD
-class _Legend extends StatelessWidget {
-  const _Legend();
+class LegendPills extends StatelessWidget {
+  const LegendPills({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -138,42 +113,34 @@ class _Legend extends StatelessWidget {
         pill(c.primary, 'Sintaxis'),
         pill(c.tertiary, 'Concepto'),
         pill(c.secondary, 'Rendimiento'),
-=======
-class InfoCardsList extends StatelessWidget {
-  const InfoCardsList({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16.0),
-      children: const [
-        InfoCard(
-          icon: Icons.person,
-          title: 'Usuario',
-          description: 'Información del perfil del usuario actual.',
-          color: Colors.blueAccent,
-        ),
-        InfoCard(
-          icon: Icons.settings,
-          title: 'Configuración',
-          description: 'Ajustes y preferencias de la aplicación.',
-          color: Colors.green,
-        ),
-        InfoCard(
-          icon: Icons.notifications,
-          title: 'Notificaciones',
-          description: 'Mensajes y alertas importantes.',
-          color: Colors.orange,
-        ),
->>>>>>> 77da7ea405d6bb901ca07c894658ed13727959eb
       ],
     );
   }
 }
 
-<<<<<<< HEAD
-/// ------ DATA MODEL ------
+class _DartJavaToggle extends StatelessWidget {
+  const _DartJavaToggle();
 
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: showDart,
+      builder: (_, isDart, __) {
+        return SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(value: true, label: Text('Dart')),
+            ButtonSegment(value: false, label: Text('Java')),
+          ],
+          selected: {isDart},
+          onSelectionChanged: (s) => showDart.value = s.first,
+          style: const ButtonStyle(visualDensity: VisualDensity.compact),
+        );
+      },
+    );
+  }
+}
+
+/// ------ DATA MODEL ------
 class Topic {
   final String title;
   final String summary;
@@ -192,52 +159,18 @@ class Topic {
   });
 }
 
-/// ------ UI WIDGETS ------
-
-class TopicTile extends StatefulWidget {
+/// ------ UI WIDGETS (solo Stateless) ------
+class TopicTile extends StatelessWidget {
   final Topic topic;
-  final bool showDart;
-  const TopicTile({super.key, required this.topic, required this.showDart});
-
-  @override
-  State<TopicTile> createState() => _TopicTileState();
-}
-
-class _TopicTileState extends State<TopicTile> {
-  bool expanded = false;
-  bool showDartLocal = true;
-
-  @override
-  void initState() {
-    super.initState();
-    showDartLocal = widget.showDart;
-  }
-
-  @override
-  void didUpdateWidget(covariant TopicTile oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.showDart != widget.showDart) {
-      showDartLocal = widget.showDart;
-    }
-  }
+  const TopicTile({super.key, required this.topic});
 
   @override
   Widget build(BuildContext context) {
-    final topic = widget.topic;
     final scheme = Theme.of(context).colorScheme;
-
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
-        initiallyExpanded: false,
-        onExpansionChanged: (v) => setState(() => expanded = v),
-        leading: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          child: Icon(
-            expanded ? Icons.menu_book : Icons.school,
-            key: ValueKey(expanded),
-          ),
-        ),
+        leading: const Icon(Icons.menu_book),
         title: Text(topic.title,
             style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Padding(
@@ -273,41 +206,19 @@ class _TopicTileState extends State<TopicTile> {
                 Text(topic.details, textAlign: TextAlign.justify),
                 const SizedBox(height: 12),
                 Row(
-                  children: [
-                    SegmentedButton<bool>(
-                      segments: const [
-                        ButtonSegment(value: true, label: Text('Dart')),
-                        ButtonSegment(value: false, label: Text('Java')),
-                      ],
-                      selected: {showDartLocal},
-                      onSelectionChanged: (s) =>
-                          setState(() => showDartLocal = s.first),
-                    ),
-                    const Spacer(),
-                    FilledButton.tonalIcon(
-                      onPressed: () {
-                        final text =
-                            showDartLocal ? topic.dartCode : topic.javaCode;
-                        Clipboard.setData(ClipboardData(text: text));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(showDartLocal
-                                ? 'Código Dart copiado'
-                                : 'Código Java copiado'),
-                            behavior: SnackBarBehavior.floating,
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.copy_all),
-                      label: const Text('Copiar'),
-                    ),
+                  children: const [
+                    _DartJavaToggle(),
+                    Spacer(),
+                    _CopyButton(),
                   ],
                 ),
                 const SizedBox(height: 10),
-                _CodeBlock(
-                  code: showDartLocal ? topic.dartCode : topic.javaCode,
-                  language: showDartLocal ? 'dart' : 'java',
+                ValueListenableBuilder<bool>(
+                  valueListenable: showDart,
+                  builder: (_, isDart, __) => CodeBlock(
+                    code: (isDart ? topic.dartCode : topic.javaCode).trimRight(),
+                    language: isDart ? 'dart' : 'java',
+                  ),
                 ),
               ],
             ),
@@ -318,13 +229,52 @@ class _TopicTileState extends State<TopicTile> {
   }
 }
 
-class _CodeBlock extends StatelessWidget {
-  final String code;
-  final String language;
-  const _CodeBlock({required this.code, required this.language});
+class _CopyButton extends StatelessWidget {
+  const _CopyButton();
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: showDart,
+      builder: (_, isDart, __) {
+        return FilledButton.tonalIcon(
+          onPressed: () {
+            final text = isDart
+                ? (_selectedTopic?.dartCode ?? '')
+                : (_selectedTopic?.javaCode ?? '');
+            if (text.isEmpty) return;
+            Clipboard.setData(ClipboardData(text: text));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(isDart
+                    ? 'Código Dart copiado'
+                    : 'Código Java copiado'),
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          },
+          icon: const Icon(Icons.copy_all),
+          label: const Text('Copiar'),
+        );
+      },
+    );
+  }
+}
+
+// Truco sencillo para que el botón copiar sepa qué Topic está abierto
+Topic? _selectedTopic;
+class CodeBlock extends StatelessWidget {
+  final String code;
+  final String language;
+  const CodeBlock({super.key, required this.code, required this.language});
+
+  @override
+  Widget build(BuildContext context) {
+    // guarda una referencia al último TopicTile abierto mediante el contexto
+    _selectedTopic ??=
+        (context.findAncestorWidgetOfExactType<TopicTile>())?.topic;
+
     final cs = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
@@ -333,84 +283,27 @@ class _CodeBlock extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: cs.outlineVariant),
         gradient: LinearGradient(
-          colors: [
-            cs.surface,
-            cs.surfaceVariant.withOpacity(.5),
-          ],
+          colors: [cs.surface, cs.surfaceVariant.withOpacity(.5)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
       child: SelectionArea(
         child: Text(
-          code.trimRight(),
+          code,
           style: const TextStyle(
             fontFamily: 'monospace',
             height: 1.35,
             fontSize: 13.5,
           ),
-=======
-class InfoCard extends StatelessWidget {
-  final IconData? icon;
-  final String title;
-  final String description;
-  final Color color;
-
-  const InfoCard({
-    super.key,
-    this.icon,
-    required this.title,
-    required this.description,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      margin: const EdgeInsets.symmetric(vertical: 10),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: color,
-              child: Icon(icon, color: Colors.white),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    description,
-                    style: const TextStyle(fontSize: 14, color: Colors.black54),
-                  ),
-                ],
-              ),
-            ),
-          ],
->>>>>>> 77da7ea405d6bb901ca07c894658ed13727959eb
         ),
       ),
     );
   }
 }
-<<<<<<< HEAD
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -433,7 +326,6 @@ class _EmptyState extends StatelessWidget {
 }
 
 /// ------ TOPICS (todo lo de la diapositiva) ------
-
 const allTopics = <Topic>[
   Topic(
     title: 'const vs final',
@@ -441,7 +333,7 @@ const allTopics = <Topic>[
         'En Dart, const es inmutable en compilación; final es asignación única en ejecución. En Java se usa final para ambos casos.',
     tags: ['Sintaxis', 'Concepto'],
     details:
-        'Usa const cuando el valor es conocido en compile-time (p. ej. literales). final cuando el valor se conoce en runtime (p. ej. DateTime.now()). En Java no existe const; final cubre ambos usos.',
+        'Usa const cuando el valor es conocido en compile-time. final cuando el valor se conoce en runtime. En Java no existe const; final cubre ambos usos.',
     dartCode: '''
 // Dart
 const pi = 3.14159;        // compile-time constant
@@ -450,7 +342,7 @@ final fecha = DateTime.now(); // runtime, asignación única
     javaCode: '''
 // Java
 final double PI = 3.14159;
-final LocalDateTime fecha = LocalDateTime.now(); // asignación única
+final java.time.LocalDateTime fecha = java.time.LocalDateTime.now();
 ''',
   ),
   Topic(
@@ -468,7 +360,7 @@ final LocalDateTime fecha = LocalDateTime.now(); // asignación única
     javaCode: '''
 // Java
 package com.ejemplo.milib;
-public class Util {...}
+public class Util {}
 ''',
   ),
   Topic(
@@ -484,22 +376,17 @@ final lista = <String>['a','b']; // List<String>
 ''',
     javaCode: '''
 var x = 3; // Java 10+
-List<String> lista = List.of(List.of("a","b"));
+java.util.List<String> lista = java.util.List.of("a","b");
 ''',
   ),
   Topic(
     title: 'Funciones fuera de clases',
-    summary:
-        'En Dart puedes declarar funciones top-level; en Java, todo debe vivir en clases.',
+    summary: 'En Dart puedes declarar funciones top-level; en Java, todo vive en clases.',
     tags: ['Concepto', 'Sintaxis'],
-    details:
-        'Esto facilita utilidades y entry points simples. main() en Dart es una función top-level.',
+    details: 'Esto facilita utilidades y entry points simples. main() en Dart es top-level.',
     dartCode: '''
 void log(String msg) => print(msg);
-
-void main() {
-  log('Hola');
-}
+void main() { log('Hola'); }
 ''',
     javaCode: '''
 public class App {
@@ -510,11 +397,9 @@ public class App {
   ),
   Topic(
     title: 'Constructores sin llaves',
-    summary:
-        'Dart permite constructores abreviados con this.param en la firma; Java requiere bloque de código.',
+    summary: 'Dart permite constructores abreviados con this.param en la firma.',
     tags: ['Sintaxis'],
-    details:
-        'Para casos de inicialización simple, Dart ahorra ruido y favorece inmutabilidad con const constructors.',
+    details: 'Para inicialización simple, Dart ahorra ruido y favorece const constructors.',
     dartCode: '''
 class Persona {
   final String nombre;
@@ -530,8 +415,7 @@ class Persona {
   ),
   Topic(
     title: 'Sin palabra clave new',
-    summary:
-        'En Dart el new es opcional y se omite por convención. En Java es obligatorio.',
+    summary: 'En Dart el new es opcional y se omite por convención; en Java es obligatorio.',
     tags: ['Sintaxis'],
     details: 'Menos ruido visual al instanciar.',
     dartCode: '''
@@ -543,14 +427,12 @@ Persona p = new Persona("Ana");
   ),
   Topic(
     title: 'Parámetros con valores por defecto',
-    summary:
-        'Dart soporta valores por defecto en la firma. Java no (usa sobrecarga).',
+    summary: 'Dart soporta defaults en la firma. Java usa sobrecarga.',
     tags: ['Sintaxis', 'Concepto'],
-    details:
-        'Evita múltiples constructores/métodos solo para defaults. Úsalo con named params preferentemente.',
+    details: 'Evita múltiples constructores/métodos solo para defaults.',
     dartCode: '''
 void saluda({String a='Hola', String b='mundo'}) {
-  print('a y b');
+  print('a b');
 }
 ''',
     javaCode: '''
@@ -561,11 +443,9 @@ void saluda(String a, String b){ System.out.println(a+" "+b); }
   ),
   Topic(
     title: 'Parámetros "named" (desordenados)',
-    summary:
-        'Dart permite parámetros con nombre en la llamada. Java no de forma nativa.',
+    summary: 'Dart permite parámetros con nombre en la llamada.',
     tags: ['Sintaxis'],
-    details:
-        'Mejora la legibilidad y evita errores de orden. Útiles con muchos opcionales.',
+    details: 'Mejora la legibilidad y evita errores de orden.',
     dartCode: '''
 void crearUsuario({required String nombre, int edad = 0}) {}
 crearUsuario(edad: 20, nombre: 'Joan');
@@ -577,43 +457,36 @@ Usuario u = new Usuario.Builder().nombre("Joan").edad(20).build();
   ),
   Topic(
     title: 'Parámetros opcionales {} y []',
-    summary:
-        '{} para opcionales con nombre; [] para opcionales posicionales.',
+    summary: '{} para opcionales con nombre; [] para posicionales.',
     tags: ['Sintaxis'],
-    details:
-        'Hoy se prefieren {} por claridad. [] son útiles en helpers cortos.',
+    details: 'Se prefieren {} por claridad.',
     dartCode: '''
 void f(int x, [int y = 0]) {}
 void g({int x = 0, int y = 0}) {}
 ''',
     javaCode: '''
-// Java: de nuevo, sobrecarga o builder.
+// Java: sobrecarga o builder.
 ''',
   ),
   Topic(
     title: 'Parámetros de tipo función',
-    summary:
-        'Dart acepta funciones/lambdas como parámetros de forma directa.',
+    summary: 'Dart acepta funciones/lambdas como parámetros de forma directa.',
     tags: ['Sintaxis', 'Concepto'],
-    details:
-        'Puedes tiparlas con typedef o Function. Preferir firmas explícitas.',
+    details: 'Puedes tiparlas con typedef o Function.',
     dartCode: '''
 typedef BinOp = int Function(int a, int b);
 int aplica(BinOp op, int a, int b) => op(a,b);
 ''',
     javaCode: '''
-// Java 8+ con interfaces funcionales
 interface BinOp { int apply(int a, int b); }
 int aplica(BinOp op, int a, int b){ return op.apply(a,b); }
 ''',
   ),
   Topic(
     title: 'Constructores con nombre',
-    summary:
-        'Dart permite múltiples constructores con nombre. Java usa sobrecarga.',
+    summary: 'Dart permite múltiples constructores con nombre.',
     tags: ['Sintaxis'],
-    details:
-        'Hace explícita la intención: Persona.desdeJson(), Punto.origen(), etc.',
+    details: 'Expresa intención: Persona.desdeJson(), Punto.origen()…',
     dartCode: '''
 class Punto {
   final int x, y;
@@ -625,17 +498,15 @@ class Punto {
 class Punto {
   private final int x, y;
   Punto(int x, int y){ this.x=x; this.y=y; }
-  static Punto origen(){ return new Punto(0,0); } // fábrica estática
+  static Punto origen(){ return new Punto(0,0); }
 }
 ''',
   ),
   Topic(
     title: 'Guion bajo = privado',
-    summary:
-        'En Dart, el prefijo _ hace privado a nivel de librería/archivo.',
+    summary: 'En Dart, el prefijo _ hace privado a nivel de librería/archivo.',
     tags: ['Concepto', 'Sintaxis'],
-    details:
-        'No existe protected/public por palabra clave dentro del archivo; visibilidad por convención del guion bajo.',
+    details: 'Visibilidad por convención del guion bajo.',
     dartCode: '''
 class _Interna {}
 final _cache = <String,Object?>{};
@@ -646,11 +517,9 @@ final _cache = <String,Object?>{};
   ),
   Topic(
     title: 'const mejora rendimiento',
-    summary:
-        'Objetos const se canonicalizan y pueden reutilizar instancia.',
+    summary: 'Objetos const se canonicalizan y pueden reutilizar instancia.',
     tags: ['Rendimiento', 'Concepto'],
-    details:
-        'Menos allocs y comparaciones por identidad más baratas. Úsalo en widgets inmutables y estructuras fijas.',
+    details: 'Menos allocs y comparaciones por identidad más baratas.',
     dartCode: '''
 const xs = [1,2,3];
 const w = Text('Hola'); // Flutter: widget const
@@ -661,11 +530,9 @@ const w = Text('Hola'); // Flutter: widget const
   ),
   Topic(
     title: 'Listas de inicialización (:) en constructores',
-    summary:
-        'En Dart, tras los paréntesis del constructor puedes inicializar antes del cuerpo con ":"',
+    summary: 'Inicializa campos/super/assert antes del cuerpo con ":".',
     tags: ['Sintaxis'],
-    details:
-        'Útil para inicializar finales, llamar super, assert, y factories redirect.',
+    details: 'Útil para finales y llamadas a super.',
     dartCode: '''
 class A { final int x; A(this.x); }
 class B extends A {
@@ -674,16 +541,14 @@ class B extends A {
 }
 ''',
     javaCode: '''
-// Java: usar this.x = ... y super(...) dentro del cuerpo/primera línea.
+// Java: this.x = ... y super(...) dentro del cuerpo.
 ''',
   ),
   Topic(
     title: 'Constructores sin cuerpo si solo inicializan',
-    summary:
-        'Si todo se resuelve en la lista de init, el cuerpo {} es innecesario.',
+    summary: 'Si todo se resuelve en la lista de init, el cuerpo {} es innecesario.',
     tags: ['Sintaxis'],
-    details:
-        'Reduce ruido; ideal con inmutables y asserts.',
+    details: 'Reduce ruido; ideal con inmutables y asserts.',
     dartCode: '''
 class C {
   final int x;
@@ -693,60 +558,51 @@ class C {
     javaCode: '''
 class C {
   private final int x;
-  C(int x){ this.x = x; } // requiere {}
+  C(int x){ this.x = x; }
 }
 ''',
   ),
   Topic(
     title: 'Declaración de lambdas',
-    summary:
-        'Sintaxis => concisa en Dart. En Java se usa ->.',
+    summary: 'Sintaxis => concisa en Dart. En Java se usa ->.',
     tags: ['Sintaxis'],
-    details:
-        'Las de una sola expresión en Dart usan “=> expr”.',
+    details: 'Una sola expresión en Dart usa “=> expr”.',
     dartCode: '''
 (int a, int b) => a + b;
 var doble = (int x) => x * 2;
 ''',
     javaCode: '''
 (int a, int b) -> a + b;
-Function<Integer,Integer> doble = x -> x * 2;
+java.util.function.Function<Integer,Integer> doble = x -> x * 2;
 ''',
   ),
   Topic(
     title: 'Paso de lambdas',
-    summary:
-        'Pasar funciones como argumentos es directo en Dart y Java 8+.',
+    summary: 'Pasar funciones como argumentos es directo en Dart y Java 8+.',
     tags: ['Concepto', 'Sintaxis'],
-    details:
-        'Favorece APIs declarativas (map, where, sort…).',
+    details: 'APIs declarativas (map, where, sort…).',
     dartCode: '''
 final xs = [1,2,3];
 final ys = xs.map((x)=>x*2).toList();
 ''',
     javaCode: '''
-var xs = List.of(List.of(1,2,3));
+var xs = java.util.List.of(1,2,3);
 var ys = xs.stream().map(x -> x*2).toList();
 ''',
   ),
   Topic(
     title: 'Genéricos <T> (posición en la firma)',
-    summary:
-        'En Dart puedes declarar el parámetro genérico a la derecha del nombre de la función si afecta al retorno.',
+    summary: 'En Dart el genérico puede ir a la derecha del nombre si afecta al retorno.',
     tags: ['Sintaxis', 'Concepto'],
-    details:
-        'Ej.: T id<T>(T x) => x; También existen genéricos en clases y extensiones.',
+    details: 'Ej.: T id<T>(T x) => x; También en clases y extensiones.',
     dartCode: '''
 T identidad<T>(T x) => x;
 List<T> duplicar<T>(T x) => [x,x];
 ''',
     javaCode: '''
-// Java: genéricos similares, con sintaxis en la izquierda
 <T> T identidad(T x){ return x; }
-List<T> duplicar(T x){ return List.of(List.of(x,x)); }
+java.util.List<T> duplicar(T x){ return java.util.List.of(x,x); }
 ''',
   ),
 ];
 
-=======
->>>>>>> 77da7ea405d6bb901ca07c894658ed13727959eb
